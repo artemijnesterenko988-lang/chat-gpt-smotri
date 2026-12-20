@@ -4,6 +4,8 @@ on:
     branches: [main]
 permissions:
   contents: write
+  actions: write
+
 jobs:
   extract:
     runs-on: ubuntu-latest
@@ -11,18 +13,45 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Extract project into repository root
+
+      - name: Extract project without replacing workflows
+        id: extract
+        shell: bash
         run: |
-          if [ -f perly-gui-source-for-github.zip ]; then
-            mkdir -p /tmp/perly-source
-            unzip -q perly-gui-source-for-github.zip -d /tmp/perly-source
-            cp -a /tmp/perly-source/. .
-            rm perly-gui-source-for-github.zip
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
+          set -euo pipefail
+
+          if [ ! -f perly-gui-source-for-github.zip ]; then
+            echo "extracted=false" >> "$GITHUB_OUTPUT"
+            echo "No source archive found; nothing to extract."
+            exit 0
+          fi
+
+          mkdir -p /tmp/perly-source
+          unzip -q perly-gui-source-for-github.zip -d /tmp/perly-source
+
+          # Keep the repository's trusted workflows; only import the project files.
+          rsync -a --exclude='.github/' /tmp/perly-source/ ./
+          rm perly-gui-source-for-github.zip
+
+          test -f build.gradle
+          test -f settings.gradle
+          test -d src/main
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
             git commit -m "Extract Perly GUI source project"
             git push
-          else
-            echo "Source archive already extracted; nothing to do."
           fi
+
+          echo "extracted=true" >> "$GITHUB_OUTPUT"
+
+      - name: Start build workflow
+        if: steps.extract.outputs.extracted == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref main
