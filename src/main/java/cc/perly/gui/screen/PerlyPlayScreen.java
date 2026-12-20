@@ -271,7 +271,7 @@ public class PerlyPlayScreen extends PerlyScreen {
 
     private void playSelectedWorld() {
         if (selWorld == null || selWorld.sum.isDisabled()) return;
-        client.createIntegratedServerLoader().start(this, selWorld.sum.getName());
+        client.createIntegratedServerLoader().start(selWorld.sum.getName(), () -> client.setScreen(this));
     }
 
     private void createWorld() {
