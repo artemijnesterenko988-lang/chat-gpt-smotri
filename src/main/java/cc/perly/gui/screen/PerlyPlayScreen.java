@@ -284,7 +284,7 @@ public class PerlyPlayScreen extends PerlyScreen {
         client.setScreen(new PerlyWorldRenameScreen(this, selWorld.sum.getDisplayName(), newName -> {
             try (LevelStorage.Session session = client.getLevelStorage().createSession(id)) {
                 session.save(newName);
-            } catch (IOException e) {
+            } catch (IOException | net.minecraft.util.path.SymlinkValidationException e) {
                 PerlyGuiClient.LOG.warn("Rename failed", e);
             }
             loadWorlds();
@@ -299,7 +299,7 @@ public class PerlyPlayScreen extends PerlyScreen {
                 "УДАЛИТЬ НАВСЕГДА", true, () -> {
             try (LevelStorage.Session session = client.getLevelStorage().createSession(id)) {
                 session.deleteSessionLock();
-            } catch (IOException e) {
+            } catch (IOException | net.minecraft.util.path.SymlinkValidationException e) {
                 PerlyGuiClient.LOG.warn("Delete failed", e);
             }
             loadWorlds();
