@@ -270,7 +270,7 @@ public class PerlyPlayScreen extends PerlyScreen {
     }
 
     private void playSelectedWorld() {
-        if (selWorld == null || selWorld.sum.isDisabled()) return;
+        if (selWorld == null || !selWorld.sum.isSelectable()) return;
         client.createIntegratedServerLoader().start(selWorld.sum.getName(), () -> client.setScreen(this));
     }
 
@@ -453,7 +453,7 @@ public class PerlyPlayScreen extends PerlyScreen {
         connect.enabled = selServer != null;
         editServer.enabled = selServer != null;
         delServer.enabled = selServer != null;
-        playWorld.enabled = selWorld != null && !selWorld.sum.isDisabled();
+        playWorld.enabled = selWorld != null && selWorld.sum.isSelectable();
         editWorld.enabled = selWorld != null;
         delWorld.enabled = selWorld != null;
     }
@@ -552,13 +552,13 @@ public class PerlyPlayScreen extends PerlyScreen {
             else textC(r.sum.getDisplayName().isEmpty() ? "?" : r.sum.getDisplayName().substring(0, 1).toUpperCase(), ix + 65, iy + 38, 28, 0xFF5A4A3A, true);
 
             float tx = x + 156;
-            textM(fit(r.sum.getDisplayName(), 17, true, 320), tx, y + 28, 17, r.sum.isDisabled() ? MUTED : TEXT, true);
+            textM(fit(r.sum.getDisplayName(), 17, true, 320), tx, y + 28, 17, !r.sum.isSelectable() ? MUTED : TEXT, true);
             String ver = r.sum.getVersion().getString();
             String l2 = gameMode(r.sum) + "  •  " + (ver.isEmpty() ? "?" : "Версия " + ver);
             textM(fit(l2, 13, false, 320), tx, y + 50, 13, MUTED, false);
-            String l3 = r.sum.isDisabled() ? "Недоступен (заблокирован или несовместим)"
+            String l3 = !r.sum.isSelectable() ? "Недоступен (заблокирован или несовместим)"
                     : "Играл: " + playedAgo(r.sum.getLastPlayed()) + "  •  " + r.size;
-            textM(fit(l3, 13, false, 320), tx, y + 72, 13, r.sum.isDisabled() ? RED : MUTED, false);
+            textM(fit(l3, 13, false, 320), tx, y + 72, 13, !r.sum.isSelectable() ? RED : MUTED, false);
         }
         scrollbar(RX + PW - 10, curR, maxScroll(list.size()));
     }
