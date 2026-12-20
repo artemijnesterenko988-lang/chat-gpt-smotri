@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "perly-gui",
+  "version": "${version}",
+  "name": "Perly GUI",
+  "description": "Custom Perly Pearly interface: main menu, play screen (servers + worlds), settings, pause menu.",
+  "authors": ["Perly"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["cc.perly.gui.PerlyGuiClient"]
+  },
+  "mixins": ["perly-gui.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "fabric-api": "*",
+    "minecraft": "~1.21.4",
+    "java": ">=21"
+  }
+}
